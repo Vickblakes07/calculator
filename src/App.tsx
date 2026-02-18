@@ -7,13 +7,12 @@ function App() {
   const [currentValue, setCurrentValue] = useState("0")
   const [previousValue, setPreviousValue] = useState<string | null>(null)
   const [operator, setOperator] = useState<Operator | null>(null)
-  const [expression, setExpression] = useState("") // Live expression line
-  const [history, setHistory] = useState<string[]>([]) // Only completed calculations
+  const [expression, setExpression] = useState("") // Shows operator line
+  const [shouldReset, setShouldReset] = useState(false)
   const [darkMode, setDarkMode] = useState(true)
   const [scientific, setScientific] = useState(false)
-  const [shouldReset, setShouldReset] = useState(false)
 
-  // Handle Numbers & Decimal
+  // Handle numbers & decimal
   const handleNumber = (num: string) => {
     if (shouldReset) {
       setCurrentValue(num === "." ? "0." : num)
@@ -25,19 +24,19 @@ function App() {
     else setCurrentValue(currentValue + num)
   }
 
-  // Handle Operator
+  // Handle operators
   const handleOperator = (op: Operator) => {
-    if (operator && previousValue && !shouldReset) {
+    if (previousValue && operator && !shouldReset) {
       calculate()
     } else {
       setPreviousValue(currentValue)
     }
     setOperator(op)
-    setExpression(`${currentValue} ${op}`) // Live expression line
+    setExpression(`${currentValue} ${op}`)
     setShouldReset(true)
   }
 
-  // Calculate Result
+  // Calculate result
   const calculate = () => {
     if (!previousValue || !operator) return
 
@@ -52,24 +51,23 @@ function App() {
       case "/": result = prev / current; break
     }
 
-    // Push only completed calculation to history
-    setHistory([`${previousValue} ${operator} ${currentValue} = ${result}`, ...history])
     setCurrentValue(result.toString())
-    setExpression("") // Clear live expression
+    setExpression("")      // Clear live expression line
     setPreviousValue(null)
     setOperator(null)
     setShouldReset(true)
   }
 
-  // Clear All
+  // Clear
   const clear = () => {
     setCurrentValue("0")
     setPreviousValue(null)
     setOperator(null)
     setExpression("")
+    setShouldReset(false)
   }
 
-  // Keyboard Support
+  // Keyboard support
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isNaN(Number(e.key))) handleNumber(e.key)
@@ -107,7 +105,7 @@ function App() {
           {scientific ? "Basic Mode" : "Scientific Mode"}
         </button>
 
-        {/* Expression Line (live operator) */}
+        {/* Expression Line */}
         <div className="text-sm text-gray-400 text-right min-h-[24px]">
           {expression}
         </div>
@@ -117,7 +115,7 @@ function App() {
           {currentValue}
         </div>
 
-        {/* Buttons */}
+        {/* Buttons Grid */}
         <div className="grid grid-cols-4 gap-3">
 
           <Button label="7" onClick={handleNumber} />
@@ -163,13 +161,7 @@ function App() {
             onClick={calculate}
             className="col-span-2 bg-blue-600 hover:bg-blue-500"
           />
-        </div>
 
-        {/* Completed Calculation History */}
-        <div className="mt-6 max-h-32 overflow-y-auto text-sm text-gray-400">
-          {history.map((item, index) => (
-            <div key={index}>{item}</div>
-          ))}
         </div>
       </div>
     </div>
@@ -177,3 +169,4 @@ function App() {
 }
 
 export default App
+
